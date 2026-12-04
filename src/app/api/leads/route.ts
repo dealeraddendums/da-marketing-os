@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase'
 import { generateText, parseJSON } from '@/lib/ai'
 import { rateLimit } from '@/lib/rate-limit'
 import { trackServerEvent } from '@/lib/analytics'
-import { verifyTurnstile } from '@/lib/turnstile'
+import { verifyTurnstile, turnstileClientMessage } from '@/lib/turnstile'
 import { provisionInDaPlatform, type ProvisionOutcome } from '@/lib/lead-confirm'
 import { normalizeWebsiteUrl } from '@/lib/website-url'
 import { AB_HOME_COOKIE, abHomeOff, parseBucket } from '@/lib/ab-home'
@@ -69,8 +69,13 @@ export async function POST(req: NextRequest) {
     ip,
   )
   if (!turnstile.ok) {
+    // Visible in PM2 logs: until 2026-12 these failures left no trace at all,
+    // so turnstile-blocked signups couldn't be counted or investigated.
+    console.warn(`[leads] turnstile failed (${turnstile.error ?? 'unknown'}) ip=${ip}`)
     return NextResponse.json(
-      { error: 'Could not verify you are human — please complete the challenge and try again.' },
+      // code lets the form tell the human-check apart from field/email errors
+      // programmatically; the message alone is also unambiguous.
+      { error: turnstileClientMessage(turnstile.error), code: 'turnstile' },
       { status: 403 },
     )
   }

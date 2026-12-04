@@ -5,7 +5,8 @@ import { formatUsPhone } from '@/lib/phone-format'
 import {
   getAttribution, pushSignupEvent, getGaIds, sendFormStartOncePerSession,
 } from '@/lib/attribution'
-import Turnstile from './Turnstile'
+import Turnstile, { TURNSTILE_ENABLED, type TurnstileHandle } from './Turnstile'
+import { suggestEmail } from '@/lib/email-domain-suggest'
 import CopyrightNotice from '../shared/CopyrightNotice'
 import { capture, abTrackOnce } from './HeroSection'
 import type { HeroTracking } from '@/lib/hero-engine'
@@ -58,6 +59,11 @@ export default function CTASection({ tracking, resources }: Props) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [turnstileToken, setTurnstileToken] = useState('')
+  // Turnstile tokens are single-use: the server consumes one at siteverify on
+  // every submit, pass or fail. After ANY failed submit the widget must be
+  // reset for a fresh token, or the corrected retry dies with the
+  // "could not verify you are human" (timeout-or-duplicate) error.
+  const turnstileRef = useRef<TurnstileHandle>(null)
   const [existing, setExisting] = useState(false)
   const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle')
   // Sign-ups are accepted 5 AM–9 PM Pacific (the server enforces it; this is
@@ -224,6 +230,14 @@ export default function CTASection({ tracking, resources }: Props) {
       setErrorMsg(site.error)
       return
     }
+    // The widget solves asynchronously (and tokens expire after ~5 minutes).
+    // Submitting without a live token would burn the attempt on a guaranteed
+    // 403, so ask for a moment and kick a fresh challenge instead.
+    if (TURNSTILE_ENABLED && !turnstileToken) {
+      setErrorMsg("The human-verification check hasn't completed yet — give it a second, then press the button again.")
+      turnstileRef.current?.reset()
+      return
+    }
     setStatus('loading')
     setErrorMsg('')
     try {
@@ -262,12 +276,25 @@ export default function CTASection({ tracking, resources }: Props) {
         const data = await res.json()
         setErrorMsg(data.error || 'Submission failed — please try again.')
         setStatus('error')
+        // The failed submit consumed the token server-side (siteverify runs
+        // first) — reset for a fresh one so the corrected retry can pass.
+        // Done on every failure, including code==='turnstile', so the email/
+        // field error the visitor fixes is never followed by a bogus
+        // human-check error masking their correction.
+        turnstileRef.current?.reset()
       }
     } catch {
       setErrorMsg('Network error — please check your connection and try again.')
       setStatus('error')
+      // Unknown whether the request reached the server — assume the token is
+      // spent and refresh it.
+      turnstileRef.current?.reset()
     }
   }
+
+  // "Did you mean …?" — near-miss email domains (gmial.com, hotmail.con, …).
+  // Pure string check, recomputed per keystroke; only ever a suggestion.
+  const emailSuggestion = suggestEmail(form.email)
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
@@ -775,6 +802,22 @@ export default function CTASection({ tracking, resources }: Props) {
                         ✗ This email is already registered — <a href="https://app.dealeraddendums.com" style={{ color: '#1976d2' }}>log in instead</a>
                       </p>
                     )}
+                    {emailSuggestion && (
+                      <p style={{ margin: '4px 0 0', fontSize: 12, color: '#78828c' }}>
+                        Did you mean{' '}
+                        <button
+                          type="button"
+                          onClick={() => setForm(f => ({ ...f, email: emailSuggestion }))}
+                          style={{
+                            background: 'none', border: 'none', padding: 0, font: 'inherit',
+                            color: '#1976d2', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline',
+                          }}
+                        >
+                          {emailSuggestion}
+                        </button>
+                        ?
+                      </p>
+                    )}
                   </div>
 
                   {accountKind === 'single' && (
@@ -843,7 +886,7 @@ export default function CTASection({ tracking, resources }: Props) {
                   )}
 
                   <div className="sf-full">
-                    <Turnstile onVerify={setTurnstileToken} />
+                    <Turnstile ref={turnstileRef} onVerify={setTurnstileToken} />
                   </div>
 
                   <button

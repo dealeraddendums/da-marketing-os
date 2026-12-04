@@ -8,6 +8,24 @@
 
 const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
+/**
+ * Browser-facing message for a failed verification, by siteverify error code.
+ * Tokens are single-use: a submit that failed server-side validation already
+ * consumed its token, so the retry's token comes back "timeout-or-duplicate".
+ * The form resets the widget after every failed submit; this wording covers
+ * the race where a stale tab submits before the fresh token lands, and keeps
+ * the human-check error clearly distinguishable from field/email errors.
+ */
+export function turnstileClientMessage(error?: string): string {
+  if (error && /timeout-or-duplicate/.test(error)) {
+    return 'Your human-verification check expired — it has been refreshed, please press the button again.'
+  }
+  if (error === 'missing-token') {
+    return "The human-verification check hasn't completed yet — give it a second, then try again."
+  }
+  return 'Could not verify you are human — please complete the challenge and try again.'
+}
+
 export async function verifyTurnstile(
   token: string | undefined | null,
   ip?: string | null,

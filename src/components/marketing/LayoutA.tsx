@@ -1,10 +1,11 @@
 'use client'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { normalizeWebsiteUrl } from '@/lib/website-url'
 import Image from 'next/image'
 import type { PersonalizationContext } from '@/lib/personalization'
 import { getAttribution, pushSignupEvent, getGaIds } from '@/lib/attribution'
-import Turnstile from './Turnstile'
+import Turnstile, { TURNSTILE_ENABLED, type TurnstileHandle } from './Turnstile'
+import { suggestEmail } from '@/lib/email-domain-suggest'
 import LoginMenu from './LoginMenu'
 import CopyrightNotice from '../shared/CopyrightNotice'
 
@@ -125,6 +126,8 @@ export default function LayoutA({ personalization }: Props) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [turnstileToken, setTurnstileToken] = useState('')
+  // Single-use tokens: reset after every failed submit (see CTASection).
+  const turnstileRef = useRef<TurnstileHandle>(null)
   const [existing, setExisting] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -141,6 +144,11 @@ export default function LayoutA({ personalization }: Props) {
     const site = normalizeWebsiteUrl(form.website)
     if (!site.ok) {
       setErrorMsg(site.error)
+      return
+    }
+    if (TURNSTILE_ENABLED && !turnstileToken) {
+      setErrorMsg("The human-verification check hasn't completed yet — give it a second, then press the button again.")
+      turnstileRef.current?.reset()
       return
     }
     setStatus('loading')
@@ -185,12 +193,19 @@ export default function LayoutA({ personalization }: Props) {
         const data = await res.json()
         setErrorMsg(data.error || 'Submission failed — please try again.')
         setStatus('error')
+        // The failed submit consumed the token server-side — fresh challenge
+        // so the corrected retry doesn't die as timeout-or-duplicate.
+        turnstileRef.current?.reset()
       }
     } catch {
       setErrorMsg('Network error — please check your connection and try again.')
       setStatus('error')
+      turnstileRef.current?.reset()
     }
   }
+
+  // "Did you mean …?" for near-miss email domains — suggestion only.
+  const emailSuggestion = suggestEmail(form.email)
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
@@ -722,6 +737,22 @@ export default function LayoutA({ personalization }: Props) {
                     style={inputStyle}
                     required
                   />
+                  {emailSuggestion && (
+                    <p style={{ margin: '4px 0 0', fontSize: 12, color: '#78828c' }}>
+                      Did you mean{' '}
+                      <button
+                        type="button"
+                        onClick={() => setForm(f => ({ ...f, email: emailSuggestion }))}
+                        style={{
+                          background: 'none', border: 'none', padding: 0, font: 'inherit',
+                          color: '#1976d2', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline',
+                        }}
+                      >
+                        {emailSuggestion}
+                      </button>
+                      ?
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label style={labelStyle}>Phone</label>
@@ -791,7 +822,7 @@ export default function LayoutA({ personalization }: Props) {
                 <p style={{ margin: 0, fontSize: 13, color: '#e53935' }}>{errorMsg}</p>
               )}
 
-              <Turnstile onVerify={setTurnstileToken} />
+              <Turnstile ref={turnstileRef} onVerify={setTurnstileToken} />
 
               <button
                 type="submit"
