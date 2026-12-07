@@ -39,6 +39,11 @@ const SESSION_WINDOW_MS = 30 * 60 * 1000
 // it can't import that module's supabase dependency — keep the two in sync).
 const AB_HOME_COOKIE = 'da_ab_home'
 const AB_HOME_COOKIE_MAX_AGE = 60 * 60 * 24 * 30 // 30 days
+// Second homepage layout test — "Home Features/Logos/Android" (2026-12).
+// Separate slot so the ended Home B test's cookie and frozen results are never
+// touched: own cookie, own env knob, own preview param (?variant2=A|B).
+// Names + semantics mirror src/lib/ab-home.ts (keep in sync, as above).
+const AB_FLA_COOKIE = 'da_ab_fla'
 // Known bots always get A and never get a cookie: crawlers must index the
 // stable control, and their traffic must not dilute the experiment counters.
 // Googlebot/bingbot/duckduckbot etc. all match /bot/. Widened 2026-11-15:
@@ -51,6 +56,12 @@ const AB_HOME_COOKIE_MAX_AGE = 60 * 60 * 24 * 30 // 30 days
 
 function abHomeBPct(): number {
   const n = parseInt(process.env.AB_HOME_B_PCT || '0', 10)
+  if (!Number.isFinite(n)) return 0
+  return Math.min(100, Math.max(0, n))
+}
+
+function abFlaBPct(): number {
+  const n = parseInt(process.env.AB_FLA_B_PCT || '0', 10)
   if (!Number.isFinite(n)) return 0
   return Math.min(100, Math.max(0, n))
 }
@@ -119,6 +130,8 @@ export async function middleware(request: NextRequest) {
   const isHome = request.nextUrl.pathname === '/'
   let abHome: 'A' | 'B' = 'A'
   let abHomeAssigned = false // just assigned this request → set cookie + count a visitor
+  let abFla: 'A' | 'B' = 'A'
+  let abFlaAssigned = false
   if (isHome) {
     const ua = request.headers.get('user-agent') || ''
     // Bot = empty UA, UA-regex match, or no Accept-Language header (every real
@@ -152,6 +165,30 @@ export async function middleware(request: NextRequest) {
       return redirect
     }
 
+    // Team preview for the Features/Logos/Android test: /?variant2=A|B pins
+    // its cookie — same contract as ?variant= above (strips only its own
+    // param, marks the browser internal, ignored for bots). ?variant= keeps
+    // previewing the ended Home B test; the two cookies are independent.
+    const variant2Param = (searchParams.get('variant2') || '').toUpperCase()
+    if (!isBot && (variant2Param === 'A' || variant2Param === 'B')) {
+      const url = request.nextUrl.clone()
+      url.searchParams.delete('variant2')
+      const redirect = NextResponse.redirect(url)
+      redirect.cookies.set(AB_FLA_COOKIE, variant2Param, {
+        maxAge: AB_HOME_COOKIE_MAX_AGE,
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+      })
+      redirect.cookies.set('da_ab_internal', '1', {
+        maxAge: 60 * 60 * 24 * 30,
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+      })
+      return redirect
+    }
+
     if (!isBot) {
       // AB_HOME_B_PCT=0 = the experiment is off (ended or not started): every
       // non-team browser sees the control, INCLUDING ones still carrying an old
@@ -170,8 +207,28 @@ export async function middleware(request: NextRequest) {
           abHomeAssigned = true
         }
       }
+
+      // Features/Logos/Android bucketing — same rules as Home B's above
+      // (off = control for everyone but team browsers; sticky cookie;
+      // assign only when the knob is up). Skipped when this browser is being
+      // served Home B (preview or a restarted Home B test): one homepage
+      // variant at a time, and no counters minted for a page not shown.
+      if (abHome !== 'B') {
+        const internal2 = request.cookies.get('da_ab_internal')?.value === '1'
+        if (abFlaBPct() === 0 && !internal2) {
+          abFla = 'A'
+        } else {
+          const existingFla = request.cookies.get(AB_FLA_COOKIE)?.value
+          if (existingFla === 'A' || existingFla === 'B') {
+            abFla = existingFla
+          } else {
+            abFla = Math.random() * 100 < abFlaBPct() ? 'B' : 'A'
+            abFlaAssigned = true
+          }
+        }
+      }
     }
-    // Bots: abHome stays 'A', no cookie, no visitor count.
+    // Bots: abHome/abFla stay 'A', no cookie, no visitor count.
   }
 
   const utmTerm     = searchParams.get('utm_term')     || ''
@@ -210,11 +267,15 @@ export async function middleware(request: NextRequest) {
   // first-party counter, so a spoofed value would inflate it.
   requestHeaders.delete('x-ab-home')
   requestHeaders.delete('x-ab-home-new')
+  requestHeaders.delete('x-ab-fla')
+  requestHeaders.delete('x-ab-fla-new')
   if (isHome) {
     requestHeaders.set('x-ab-home', abHome)
     // Only on the request that first assigned a bucket — the homepage
     // increments the first-party visitors counter off this flag.
     if (abHomeAssigned) requestHeaders.set('x-ab-home-new', '1')
+    requestHeaders.set('x-ab-fla', abFla)
+    if (abFlaAssigned) requestHeaders.set('x-ab-fla-new', '1')
   }
 
   // Sticky copy A/B variant via cookie (generic / personalized / dealertype).
@@ -239,6 +300,15 @@ export async function middleware(request: NextRequest) {
 
   if (isHome && abHomeAssigned) {
     response.cookies.set(AB_HOME_COOKIE, abHome, {
+      maxAge: AB_HOME_COOKIE_MAX_AGE,
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+    })
+  }
+
+  if (isHome && abFlaAssigned) {
+    response.cookies.set(AB_FLA_COOKIE, abFla, {
       maxAge: AB_HOME_COOKIE_MAX_AGE,
       httpOnly: true,
       sameSite: 'lax',

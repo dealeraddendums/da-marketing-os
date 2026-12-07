@@ -16,7 +16,13 @@ import LayoutA from '@/components/marketing/LayoutA'
 import SiteJsonLd from '@/components/marketing/SiteJsonLd'
 import AbAssignmentTracker from '@/components/marketing/AbAssignmentTracker'
 import HomeB from '@/components/home-b/HomeB'
-import { AB_HOME_HEADER, AB_HOME_NEW_HEADER, incrementAbHomeStat, parseBucket } from '@/lib/ab-home'
+import FeaturesSectionFla from '@/components/home-fla/FeaturesSection'
+import AppSectionFla from '@/components/home-fla/AppSection'
+import {
+  AB_HOME_HEADER, AB_HOME_NEW_HEADER,
+  AB_FLA_HEADER, AB_FLA_NEW_HEADER,
+  incrementAbHomeStat, parseBucket,
+} from '@/lib/ab-home'
 import { parseHeroVariant, HERO_CONTROL } from '@/lib/ab-variants'
 import { getFooterPosts } from '@/lib/blog'
 
@@ -51,6 +57,13 @@ export default async function HomePage({ searchParams }: PageProps) {
   // already force-dynamic, so each request renders its own variant — nothing
   // here changes A's caching behavior.
   const abHome = parseBucket(h.get(AB_HOME_HEADER)) ?? 'A'
+  // Second layout test — "Home Features/Logos/Android" (cookie da_ab_fla →
+  // x-ab-fla; middleware only assigns it when this browser is NOT being
+  // served Home B). B = exact copy of the control with three sections swapped.
+  const abFla = parseBucket(h.get(AB_FLA_HEADER)) ?? 'A'
+  if (h.get(AB_FLA_NEW_HEADER) === '1') {
+    void incrementAbHomeStat(abFla, 'assigned_raw', 'home_fla')
+  }
   if (h.get(AB_HOME_NEW_HEADER) === '1') {
     // Raw assignment counter — every bucket minted at the middleware,
     // including crawlers that slip the UA gate. The "visitors" metric is NOT
@@ -181,17 +194,23 @@ export default async function HomePage({ searchParams }: PageProps) {
     )
   }
 
-  // Layout B — new design
+  // Layout B — new design. The Features/Logos/Android test swaps exactly two
+  // section components for its B variant (src/components/home-fla/ — copies of
+  // the control's sections with that test's three changes); everything else,
+  // including the hero personalization engine and the trial form, is the very
+  // same code for both arms.
+  const Features = abFla === 'B' ? FeaturesSectionFla : FeaturesSection
+  const Apps = abFla === 'B' ? AppSectionFla : AppSection
   return (
     <main>
       <SiteJsonLd />
-      <AbAssignmentTracker bucket="A" />
+      <AbAssignmentTracker bucket="A" abFla={abFla} />
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection hero={resolved.hero} tracking={tracking} warm={warm} images={heroImages} />
       </Suspense>
       <ProductTypesSection />
-      <FeaturesSection />
-      <AppSection />
+      <Features />
+      <Apps />
       <PricingSection tracking={tracking} />
       <TestimonialsSection dealerType={ctx.dealerType} />
       <RestylerSection />

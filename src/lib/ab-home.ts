@@ -29,8 +29,37 @@ export const AB_SEEN_COOKIE = 'da_ab_seen'
  *  team and must never be beacon-counted. */
 export const AB_INTERNAL_COOKIE = 'da_ab_internal'
 
+// ── "Home Features/Logos/Android" layout A/B (second test, 2026-12) ─────────
+// Same mechanism, second slot: the Home B test's cookie, env knob, stats rows
+// and marketing_leads.ab_home stay frozen (final results); this test has its
+// own cookie, knob, lead column (ab_home_fla, migration 031) and stats rows
+// (ab_home_stats experiment='home_fla'). middleware.ts mirrors these names
+// (edge runtime — keep in sync). Preview: /?variant2=A|B.
+export const AB_FLA_EXPERIMENT = 'home_fla'
+export const AB_FLA_COOKIE = 'da_ab_fla'
+export const AB_FLA_HEADER = 'x-ab-fla'
+/** '1' only on the request that first assigned a Features/Logos/Android
+ *  bucket — the page increments that experiment's assigned_raw off it. */
+export const AB_FLA_NEW_HEADER = 'x-ab-fla-new'
+/** Beacon-counted marker for THIS experiment (see /api/ab/seen); separate from
+ *  da_ab_seen so one visit can count in whichever experiments are running. */
+export const AB_FLA_SEEN_COOKIE = 'da_ab_fla_seen'
+
 export function parseBucket(v: string | undefined | null): AbHomeBucket | null {
   return v === 'A' || v === 'B' ? v : null
+}
+
+/** AB_FLA_B_PCT, clamped to 0–100; anything unparseable = 0 (all-A). */
+export function abFlaBPct(): number {
+  const n = parseInt(process.env.AB_FLA_B_PCT || '0', 10)
+  if (!Number.isFinite(n)) return 0
+  return Math.min(100, Math.max(0, n))
+}
+
+/** The Features/Logos/Android test is OFF (draft, or ended): AB_FLA_B_PCT=0.
+ *  Same semantics as abHomeOff() — serve the control, freeze the counters. */
+export function abFlaOff(): boolean {
+  return abFlaBPct() === 0
 }
 
 /** AB_HOME_B_PCT, clamped to 0–100; anything unparseable = 0 (all-A). */
@@ -50,10 +79,11 @@ export function abHomeOff(): boolean {
 }
 
 /**
- * First-party counter (table `ab_home_stats`, migration 027). Atomic via the
- * `increment_ab_home_stat` SQL function; fire-and-forget and swallow-on-error
- * everywhere — analytics must never break a page or a signup, and before the
- * migration is applied this simply logs once per call and moves on.
+ * First-party counter (table `ab_home_stats`, migration 027; keyed by
+ * experiment since migration 031). Atomic via the `increment_ab_home_stat`
+ * SQL function; fire-and-forget and swallow-on-error everywhere — analytics
+ * must never break a page or a signup, and before the migration is applied
+ * this simply logs once per call and moves on.
  */
 export async function incrementAbHomeStat(
   bucket: AbHomeBucket,
@@ -61,13 +91,15 @@ export async function incrementAbHomeStat(
   // assigned_raw = every middleware assignment, bots-that-pass-the-UA-gate
   //                included — the honest denominator for judging bot share
   metric: 'visitors' | 'form_start' | 'assigned_raw',
+  experiment: 'home_b' | 'home_fla' = 'home_b',
 ): Promise<void> {
   try {
     const { error } = await supabase.rpc('increment_ab_home_stat', {
       p_bucket: bucket,
       p_metric: metric,
+      p_experiment: experiment,
     })
-    if (error) console.warn(`[ab-home] stat ${metric}/${bucket} not recorded: ${error.message}`)
+    if (error) console.warn(`[ab-home] stat ${experiment}/${metric}/${bucket} not recorded: ${error.message}`)
   } catch (e) {
     console.warn('[ab-home] stat increment failed:', e instanceof Error ? e.message : e)
   }

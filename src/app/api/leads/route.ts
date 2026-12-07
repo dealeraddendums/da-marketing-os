@@ -7,7 +7,7 @@ import { trackServerEvent } from '@/lib/analytics'
 import { verifyTurnstile, turnstileClientMessage } from '@/lib/turnstile'
 import { provisionInDaPlatform, type ProvisionOutcome } from '@/lib/lead-confirm'
 import { normalizeWebsiteUrl } from '@/lib/website-url'
-import { AB_HOME_COOKIE, abHomeOff, parseBucket } from '@/lib/ab-home'
+import { AB_HOME_COOKIE, AB_FLA_COOKIE, abHomeOff, abFlaOff, parseBucket } from '@/lib/ab-home'
 import { AB_EVENT_VARIANTS, inSet } from '@/lib/ab-variants'
 
 const ATTR_FIELDS = [
@@ -184,6 +184,9 @@ Based on the dealership name and email domain, provide a brief intelligence summ
     // null while the experiment is off (ended): a late submit from a browser
     // still carrying an old cookie must not grow the frozen final counts.
     ab_home: abHomeOff() ? null : parseBucket(req.cookies.get(AB_HOME_COOKIE)?.value),
+    // Features/Logos/Android bucket (migration 031) — same contract as ab_home
+    // above: server-set cookie only, null while that test is off.
+    ab_home_fla: abFlaOff() ? null : parseBucket(req.cookies.get(AB_FLA_COOKIE)?.value),
   }
   const _leadPayloadReady = true
   void _leadPayloadReady
@@ -235,6 +238,20 @@ Based on the dealership name and email domain, provide a brief intelligence summ
     console.warn('[leads] ga_client_id/ga_session_id rejected — migration 013 not applied yet; saving without GA4 attribution')
     delete leadPayload.ga_client_id
     delete leadPayload.ga_session_id
+    ;({ data: lead, error: dbError } = await supabase
+      .from('marketing_leads')
+      .insert(leadPayload)
+      .select()
+      .single())
+  }
+
+  // marketing_leads.ab_home_fla is migration 031 — until it's applied, save
+  // the lead without that bucket rather than lose the signup. Checked BEFORE
+  // the ab_home guard below: its /ab_home/i would match "ab_home_fla" too but
+  // delete the wrong key.
+  if (dbError && /ab_home_fla/i.test(dbError.message)) {
+    console.warn('[leads] ab_home_fla rejected — migration 031 not applied yet; saving without the Features/Logos/Android bucket')
+    delete leadPayload.ab_home_fla
     ;({ data: lead, error: dbError } = await supabase
       .from('marketing_leads')
       .insert(leadPayload)

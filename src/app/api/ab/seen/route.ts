@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/rate-limit'
 import {
   AB_HOME_COOKIE, AB_SEEN_COOKIE, AB_INTERNAL_COOKIE,
-  abHomeOff, incrementAbHomeStat, parseBucket,
+  AB_FLA_COOKIE, AB_FLA_SEEN_COOKIE,
+  abHomeOff, abFlaOff, incrementAbHomeStat, parseBucket,
 } from '@/lib/ab-home'
 import { abIsBot } from '@/lib/ab-bot'
 
@@ -33,21 +34,45 @@ export async function POST(req: NextRequest) {
   if (!rateLimit(`abseen:${ip}`, 10, 60_000)) return done
 
   if (abIsBot(req.headers.get('user-agent'), req.headers.get('accept-language'))) return done
-  if (abHomeOff()) return done // experiment ended — counters stay frozen
-
-  const bucket = parseBucket(req.cookies.get(AB_HOME_COOKIE)?.value)
-  if (!bucket) return done                                   // no assignment → nothing to count
   if (req.cookies.get(AB_INTERNAL_COOKIE)?.value) return done // team preview browser
-  if (req.cookies.get(AB_SEEN_COOKIE)?.value) return done     // already counted today
 
-  void incrementAbHomeStat(bucket, 'visitors')
+  // One beacon, every RUNNING experiment counted independently — each with its
+  // own assignment cookie and its own 24h "already counted" cookie, so an
+  // ended test's counters stay frozen while a running one keeps counting.
   const counted = new NextResponse(null, { status: 204 })
-  counted.cookies.set(AB_SEEN_COOKIE, '1', {
-    maxAge: 60 * 60 * 24, // 24h — "once per cookie per 24h"
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: true,
-    path: '/',
-  })
-  return counted
+  let any = false
+
+  // Home B layout test (da_ab_home / da_ab_seen)
+  if (!abHomeOff()) {
+    const bucket = parseBucket(req.cookies.get(AB_HOME_COOKIE)?.value)
+    if (bucket && !req.cookies.get(AB_SEEN_COOKIE)?.value) {
+      void incrementAbHomeStat(bucket, 'visitors')
+      counted.cookies.set(AB_SEEN_COOKIE, '1', {
+        maxAge: 60 * 60 * 24, // 24h — "once per cookie per 24h"
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: true,
+        path: '/',
+      })
+      any = true
+    }
+  }
+
+  // Features/Logos/Android layout test (da_ab_fla / da_ab_fla_seen)
+  if (!abFlaOff()) {
+    const bucket = parseBucket(req.cookies.get(AB_FLA_COOKIE)?.value)
+    if (bucket && !req.cookies.get(AB_FLA_SEEN_COOKIE)?.value) {
+      void incrementAbHomeStat(bucket, 'visitors', 'home_fla')
+      counted.cookies.set(AB_FLA_SEEN_COOKIE, '1', {
+        maxAge: 60 * 60 * 24,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: true,
+        path: '/',
+      })
+      any = true
+    }
+  }
+
+  return any ? counted : done
 }

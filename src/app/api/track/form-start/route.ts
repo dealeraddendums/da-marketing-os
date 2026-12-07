@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { sendGa4Event } from '@/lib/ga4-mp'
-import { AB_HOME_COOKIE, abHomeOff, incrementAbHomeStat, parseBucket } from '@/lib/ab-home'
+import {
+  AB_HOME_COOKIE, AB_FLA_COOKIE,
+  abHomeOff, abFlaOff, incrementAbHomeStat, parseBucket,
+} from '@/lib/ab-home'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,6 +40,9 @@ export async function POST(req: NextRequest) {
   // simply carry no ab_home and are not counted in the first-party split.
   const abHome = parseBucket(req.cookies.get(AB_HOME_COOKIE)?.value)
   if (abHome && !abHomeOff()) void incrementAbHomeStat(abHome, 'form_start')
+  // Features/Logos/Android test — same contract, its own cookie + stats rows.
+  const abFla = parseBucket(req.cookies.get(AB_FLA_COOKIE)?.value)
+  if (abFla && !abFlaOff()) void incrementAbHomeStat(abFla, 'form_start', 'home_fla')
 
   await sendGa4Event({
     // NOT `form_start` — GA4 enhanced measurement already emits that for every
@@ -45,7 +51,12 @@ export async function POST(req: NextRequest) {
     clientId: body?.ga_client_id || null,
     sessionId: body?.ga_session_id || null,
     fallbackSeed: `form_start:${ip}`,
-    params: { source_page: sourcePage, form_id: 'trial_signup_form', ...(abHome ? { ab_home: abHome } : {}) },
+    params: {
+      source_page: sourcePage,
+      form_id: 'trial_signup_form',
+      ...(abHome ? { ab_home: abHome } : {}),
+      ...(abFla ? { ab_fla: abFla } : {}),
+    },
   })
 
   return new NextResponse(null, { status: 204 })

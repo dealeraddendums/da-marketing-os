@@ -44,6 +44,9 @@ export async function GET() {
     const { data: stats, error: statsErr } = await supabase
       .from('ab_home_stats')
       .select('bucket, metric, count')
+      // Keyed by experiment since migration 031 — this card is the Home B test
+      // only; the Features/Logos/Android test has its own card (/api/ab-fla).
+      .eq('experiment', 'home_b')
     if (!statsErr && stats) {
       live = true
       for (const row of stats as Array<{ bucket: 'A' | 'B'; metric: string; count: number }>) {
