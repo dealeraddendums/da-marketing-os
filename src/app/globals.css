@@ -165,6 +165,35 @@ a {
   .features-grid { grid-template-columns: 1fr; }
 }
 
+/* Features/Logos/Android variant (src/components/home-fla) only.
+   10 cards in 3 columns leave a lone card on the last row — center it.
+   :nth-child(3n + 1) also matches card 10 in the 2-column tablet layout
+   (where 10 cards fill 5 even rows), so reset it there. */
+.features-grid--center-last > :last-child:nth-child(3n + 1) { grid-column: 2; }
+@media (max-width: 768px) {
+  .features-grid--center-last > :last-child:nth-child(3n + 1) { grid-column: auto; }
+}
+
+/* Trusted-by dealer-group logos (Features/Logos/Android variant):
+   consistent height, muted grayscale, evenly spaced, wraps on mobile. */
+.trusted-logos-fla {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px 40px;
+}
+.trusted-logos-fla img {
+  height: 40px;
+  width: auto;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+@media (max-width: 600px) {
+  .trusted-logos-fla { gap: 12px 24px; }
+  .trusted-logos-fla img { height: 30px; }
+}
+
 /* Addendum example thumbnails — 4 → 2 */
 .addendum-img-grid {
   display: grid;

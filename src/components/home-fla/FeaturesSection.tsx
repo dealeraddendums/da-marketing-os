@@ -1,25 +1,15 @@
 import Image from 'next/image'
 
+// Variant B of the "Home Features/Logos/Android" test. Versus the control:
+// FTC Buyers Guides, Vehicle Addendums and CPO Info Sheets removed; cards
+// reordered; Android App card added (10 cards — the lone last card is
+// centered by .features-grid--center-last). Every kept card's icon and copy
+// is verbatim from the control.
 const FEATURES = [
   {
     icon: '🧾',
     title: 'Required + Suggested Addendums',
     desc: 'One addendum, two clearly labeled sections — buyers see what’s part of the price and what’s optional at a glance.',
-  },
-  {
-    icon: '⚖️',
-    title: 'FTC Buyers Guides',
-    desc: 'As-Is, Implied, or Warranty Buyers Guides in English and Spanish — printed in seconds with a single click. Official form layouts built in.',
-  },
-  {
-    icon: '🪄',
-    title: 'Magic Button',
-    desc: 'Embed a one-click Magic Button on your VDP that shows shoppers the exact PDF addendum from the lot — your online listing carries the same disclosures as the printed sticker.',
-  },
-  {
-    icon: '📄',
-    title: 'Vehicle Addendums',
-    desc: 'Print professional, branded addendums in seconds. With automatic inventory and rules-based products, addendums build themselves — virtually eliminating manual-entry error.',
   },
   {
     icon: '🔄',
@@ -32,24 +22,14 @@ const FEATURES = [
     desc: 'Set a product once with rules — make, model, trim, year, body style, mileage, fuel type — and it auto-applies to every matching vehicle. New inventory is addended automatically.',
   },
   {
-    icon: '🏷️',
-    title: 'CPO Info Sheets',
-    desc: 'Pre-Owned and CPO Vehicle Information Sheets with your logo, vehicle details, description, options, QR code, and optional price.',
-  },
-  {
-    icon: '📱',
-    title: 'iPhone App — Included',
-    desc: 'DealerAddendums 5.0 for iPhone is on the App Store: scan VINs, QR codes, or barcodes on the lot, build the addendum on the spot, and AirPrint it or queue it for your desk printer. Included with every plan.',
-  },
-  {
-    icon: '🏢',
-    title: 'Multi-Rooftop Groups',
-    desc: 'Manage all your locations from one account. Group discounts and consistent branding across every store in your dealer group.',
-  },
-  {
     icon: '🖌️',
     title: 'Custom Branding',
     desc: 'Your dealership logo, pricing, and watermarks on every document. Hard vs. soft add templates available. Look as professional as the largest franchise groups.',
+  },
+  {
+    icon: '🎨',
+    title: 'Color-Matched Vehicle Images',
+    desc: 'Show a stock photo matched to each vehicle’s actual color right on the addendum. ($50/mo add-on)',
   },
   {
     icon: '🤖',
@@ -57,19 +37,37 @@ const FEATURES = [
     desc: 'Tired of writing SEO-compliant vehicle descriptions? Our AI CarDescriptions tool generates them automatically for every unit on your lot.',
   },
   {
-    icon: '🎨',
-    title: 'Color-Matched Vehicle Images',
-    desc: 'Show a stock photo matched to each vehicle’s actual color right on the addendum. ($50/mo add-on)',
+    icon: '📱',
+    title: 'iPhone App — Included',
+    desc: 'DealerAddendums 5.0 for iPhone is on the App Store: scan VINs, QR codes, or barcodes on the lot, build the addendum on the spot, and AirPrint it or queue it for your desk printer. Included with every plan.',
+  },
+  {
+    icon: '📲',
+    title: 'Android App — Coming Soon',
+    desc: 'DealerAddendums 5.0 for Android is coming to Google Play: scan VINs, QR codes, or barcodes on the lot, build the addendum on the spot, and print it or queue it for your desk printer. Coming soon.',
+  },
+  {
+    icon: '🪄',
+    title: 'Magic Button',
+    desc: 'Embed a one-click Magic Button on your VDP that shows shoppers the exact PDF addendum from the lot — your online listing carries the same disclosures as the printed sticker.',
+  },
+  {
+    icon: '🏢',
+    title: 'Multi-Rooftop Groups',
+    desc: 'Manage all your locations from one account. Group discounts and consistent branding across every store in your dealer group.',
   },
 ]
 
-const DEALER_GROUPS = [
-  'Lithia Motors',
-  'Larry H. Miller Automotive',
-  'Asbury Automotive Group',
-  'Sonic Automotive',
-  'Berkshire Hathaway Automotive',
-  'Ken Garff Automotive Group',
+// The six dealer groups cleared to name publicly, as logos. All are the
+// pre-normalized 400×160 transparent PNGs shared with the Home B variant
+// (content trimmed + fitted so visual weight matches across the set).
+const DEALER_GROUP_LOGOS = [
+  { name: 'AutoNation', src: '/home-b/logos/autonation.png' },
+  { name: 'Lithia Motors', src: '/home-b/logos/lithia.png' },
+  { name: 'Penske Automotive', src: '/home-b/logos/penske-automotive.png' },
+  { name: 'Group 1 Automotive', src: '/home-b/logos/group-1-automotive.png' },
+  { name: 'Asbury Automotive Group', src: '/home-b/logos/asbury-automotive-group.png' },
+  { name: 'Sonic Automotive', src: '/home-b/logos/sonic-automotive.png' },
 ]
 
 // All served locally — the old HubSpot-hosted /hubfs/ URLs 404 now that
@@ -139,7 +137,7 @@ export default function FeaturesSection() {
             </p>
           </div>
 
-          <div className="features-grid">
+          <div className="features-grid features-grid--center-last">
             {FEATURES.map(f => (
               <div
                 key={f.title}
@@ -254,24 +252,17 @@ export default function FeaturesSection() {
           }}>
             Trusted by Leading Dealer Groups
           </p>
-          <div style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            gap: '12px 32px',
-          }}>
-            {DEALER_GROUPS.map(name => (
-              <span
-                key={name}
-                style={{
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: '#55595c',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {name}
-              </span>
+          <div className="trusted-logos-fla">
+            {DEALER_GROUP_LOGOS.map(g => (
+              <Image
+                key={g.name}
+                src={g.src}
+                alt={`${g.name} logo`}
+                width={400}
+                height={160}
+                sizes="100px"
+                loading="lazy"
+              />
             ))}
           </div>
         </div>
