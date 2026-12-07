@@ -166,12 +166,26 @@ a {
 }
 
 /* Features/Logos/Android variant (src/components/home-fla) only.
-   10 cards in 3 columns leave a lone card on the last row — center it.
-   :nth-child(3n + 1) also matches card 10 in the 2-column tablet layout
-   (where 10 cards fill 5 even rows), so reset it there. */
+   A lone card on the grid's last row looks orphaned — center it.
+   Desktop (3 columns): a card count of 3n+1 ends with one card → middle column.
+   Tablet (2 columns): a count of 2n+1 ends with one card (9 cards does) →
+   span the row and size it to one column, centered.
+   Phone (1 column): every row is full width — reset everything. */
 .features-grid--center-last > :last-child:nth-child(3n + 1) { grid-column: 2; }
 @media (max-width: 768px) {
   .features-grid--center-last > :last-child:nth-child(3n + 1) { grid-column: auto; }
+  .features-grid--center-last > :last-child:nth-child(2n + 1) {
+    grid-column: 1 / -1;
+    width: calc(50% - 10px); /* one 2-col track: half the row minus half the 20px gap */
+    justify-self: center;
+  }
+}
+@media (max-width: 480px) {
+  .features-grid--center-last > :last-child:nth-child(2n + 1) {
+    grid-column: auto;
+    width: auto;
+    justify-self: stretch;
+  }
 }
 
 /* Trusted-by dealer-group logos (Features/Logos/Android variant):

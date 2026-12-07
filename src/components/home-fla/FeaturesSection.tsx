@@ -1,10 +1,11 @@
 import Image from 'next/image'
 
 // Variant B of the "Home Features/Logos/Android" test. Versus the control:
-// FTC Buyers Guides, Vehicle Addendums and CPO Info Sheets removed; cards
-// reordered; Android App card added (10 cards — the lone last card is
-// centered by .features-grid--center-last). Every kept card's icon and copy
-// is verbatim from the control.
+// FTC Buyers Guides, Vehicle Addendums, CPO Info Sheets and Multi-Rooftop
+// Groups removed; cards reordered; Android App card added (9 cards — an even
+// 3×3 on desktop; .features-grid--center-last centers the lone last card in
+// the 2-column tablet layout). Every kept card's icon and copy is verbatim
+// from the control.
 const FEATURES = [
   {
     icon: '🧾',
@@ -50,11 +51,6 @@ const FEATURES = [
     icon: '🪄',
     title: 'Magic Button',
     desc: 'Embed a one-click Magic Button on your VDP that shows shoppers the exact PDF addendum from the lot — your online listing carries the same disclosures as the printed sticker.',
-  },
-  {
-    icon: '🏢',
-    title: 'Multi-Rooftop Groups',
-    desc: 'Manage all your locations from one account. Group discounts and consistent branding across every store in your dealer group.',
   },
 ]
 
