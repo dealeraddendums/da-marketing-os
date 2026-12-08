@@ -684,6 +684,90 @@ function HomeBCard() {
   );
 }
 
+// ── "Home HS" layout test (homepage "/" A/B, test #3) ─────────────────────────
+// Third slot on the same mechanism: cookie da_ab_hs, env knob AB_HS_B_PCT,
+// stats under ab_home_stats experiment='home_hs', submits/signups from
+// marketing_leads.ab_home_hs (via /api/ab-hs). B = faithful rebuild of the
+// pre-2026 (HubSpot-era) homepage.
+function HomeHsCard() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/ab-hs")
+      .then(r => r.json())
+      .then(d => { if (!d.error) setData(d); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const pct = data?.pct ?? 0;
+  const buckets = data?.buckets || { A: {}, B: {} };
+  const rows = [
+    { label: "Visitors (beacon-verified)", key: "visitors" },
+    { label: "Assigned (raw, incl. bots)", key: "assignedRaw" },
+    { label: "Trial form starts", key: "formStarts" },
+    { label: "Form submits", key: "submits" },
+    { label: "Trial signups (confirmed)", key: "signups" },
+  ];
+
+  return (
+    <Card style={{ marginBottom: 20 }}>
+      <SectionTitle
+        action={
+          loading
+            ? <Badge variant="neutral">Loading…</Badge>
+            : data?.endDate
+              ? <Badge variant="neutral">Ended {data.endDate}{data?.startDate ? ` (ran from ${data.startDate})` : ""} — 100% to A</Badge>
+              : pct > 0
+                ? <Badge variant="success">Running — {pct}/{100 - pct}{data?.startDate ? ` since ${data.startDate}` : ""}</Badge>
+                : <Badge variant="neutral">Draft — AB_HS_B_PCT=0, everyone sees A</Badge>
+        }
+      >Home HS Test (old homepage rebuild)</SectionTitle>
+      <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 12 }}>
+        Homepage ("/") only. A = current homepage (untouched), B = faithful rebuild of the pre-2026
+        (HubSpot-era) one-page site, converting through the SAME trial form as A. Preview with
+        /?variant3=B (A with /?variant3=A). To start: set AB_HS_B_PCT=50 in .env.production on the
+        marketing box and restart (deploy.sh) — and keep AB_FLA_B_PCT=0 while this runs (middleware
+        gives FLA priority; two running homepage tests dilute each other). Counts are first-party,
+        not GA4. Judge the test on Visitors.
+      </div>
+      {data?.endDate && (
+        <div style={{
+          fontSize: 12.5, color: C.textPrimary, marginBottom: 12, padding: "8px 10px",
+          background: C.bgSubtle, border: `1px solid ${C.border}`, borderRadius: 6, whiteSpace: "pre-wrap",
+        }}>
+          {data?.notes?.includes("FINAL")
+            ? data.notes.slice(data.notes.indexOf("FINAL"))
+            : "Ended — the numbers below are the final results. The variant code and the /?variant3=B preview are kept; raise AB_HS_B_PCT to restart."}
+        </div>
+      )}
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: 10 }}>
+        {["A", "B"].map(bucket => (
+          <div key={bucket} style={{
+            padding: 12, borderRadius: 6,
+            background: C.bgSubtle, border: `1px solid ${C.border}`,
+          }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: C.textPrimary, marginBottom: 8 }}>
+              {bucket === "A" ? "A — Current homepage (control)" : "B — Old homepage rebuild"}
+            </div>
+            {rows.map(r => (
+              <div key={r.key} style={{
+                display: "flex", justifyContent: "space-between",
+                fontSize: 13, color: C.textPrimary, padding: "3px 0",
+              }}>
+                <span style={{ color: C.textMuted }}>{r.label}</span>
+                <span style={{ fontWeight: 600 }}>
+                  {(buckets[bucket]?.[r.key] ?? 0).toLocaleString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 // ── "Home Features/Logos/Android" layout test (homepage "/" A/B, test #2) ─────
 // Same mechanism as the Home B card above, second slot: cookie da_ab_fla,
 // env knob AB_FLA_B_PCT, stats under ab_home_stats experiment='home_fla',
@@ -801,6 +885,7 @@ function ABPanel() {
     <>
       {showModal && <NewExperimentModal onClose={handleNewExperiment} />}
 
+      <HomeHsCard />
       <HomeFlaCard />
       <HomeBCard />
 

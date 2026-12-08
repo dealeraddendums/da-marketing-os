@@ -22,10 +22,10 @@ export function parseHeroVariant(v: string | undefined | null): HeroVariant | nu
  * 'home-b' (the Home B page's server-built tracking object deliberately tags
  * its events home-b to keep them out of the hero copy test arms).
  */
-export const AB_EVENT_VARIANTS = [...HERO_VARIANTS, 'home-b'] as const
+export const AB_EVENT_VARIANTS = [...HERO_VARIANTS, 'home-b', 'home-hs'] as const
 
 /** Everything ab_events.layout_variant may hold ('a' = parked LayoutA test). */
-export const AB_LAYOUT_VARIANTS = ['a', 'b', 'home-b'] as const
+export const AB_LAYOUT_VARIANTS = ['a', 'b', 'home-b', 'home-hs'] as const
 
 /** The funnel event vocabulary — every abTrackOnce/ab-track call site. */
 export const AB_EVENT_TYPES = [

@@ -8,7 +8,7 @@
 
 import { useEffect, useRef } from 'react'
 
-export default function AbAssignmentTracker({ bucket, abFla }: { bucket: 'A' | 'B'; abFla?: 'A' | 'B' }) {
+export default function AbAssignmentTracker({ bucket, abFla, abHs }: { bucket: 'A' | 'B'; abFla?: 'A' | 'B'; abHs?: 'A' | 'B' }) {
   const pushed = useRef(false)
   useEffect(() => {
     if (pushed.current) return
@@ -23,6 +23,7 @@ export default function AbAssignmentTracker({ bucket, abFla }: { bucket: 'A' | '
       event: 'ab_assignment',
       ab_home: bucket === 'B' ? 'B' : 'A',
       ...(abFla ? { ab_fla: abFla === 'B' ? 'B' : 'A' } : {}),
+      ...(abHs ? { ab_hs: abHs === 'B' ? 'B' : 'A' } : {}),
     })
     // First-party visitor beacon: reaching /api/ab/seen requires having run
     // this JS, which the UA-spoofing crawlers never do — that endpoint is what
@@ -34,6 +35,6 @@ export default function AbAssignmentTracker({ bucket, abFla }: { bucket: 'A' | '
         void fetch('/api/ab/seen', { method: 'POST', keepalive: true, credentials: 'same-origin' })
       }
     } catch { /* counting must never break the page */ }
-  }, [bucket, abFla])
+  }, [bucket, abFla, abHs])
   return null
 }
