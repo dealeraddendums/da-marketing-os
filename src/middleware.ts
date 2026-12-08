@@ -203,7 +203,10 @@ export async function middleware(request: NextRequest) {
 
     // Team preview for the Home HS test: /?variant3=A|B pins its cookie —
     // same contract as ?variant= above (strips only its own param, marks the
-    // browser internal, ignored for bots).
+    // browser internal, ignored for bots). It ALSO pins the two higher-priority
+    // slots (Home B, FLA) to A: the page renders Home B > FLA > HS, so a
+    // teammate whose browser still carries a B preview cookie from an earlier
+    // test would otherwise see that variant instead of the one they asked for.
     const variant3Param = (searchParams.get('variant3') || '').toUpperCase()
     if (!isBot && (variant3Param === 'A' || variant3Param === 'B')) {
       const url = request.nextUrl.clone()
@@ -215,6 +218,14 @@ export async function middleware(request: NextRequest) {
         sameSite: 'lax',
         path: '/',
       })
+      for (const higherSlot of [AB_HOME_COOKIE, AB_FLA_COOKIE]) {
+        redirect.cookies.set(higherSlot, 'A', {
+          maxAge: AB_HOME_COOKIE_MAX_AGE,
+          httpOnly: true,
+          sameSite: 'lax',
+          path: '/',
+        })
+      }
       redirect.cookies.set('da_ab_internal', '1', {
         maxAge: 60 * 60 * 24 * 30,
         httpOnly: true,
