@@ -16,11 +16,13 @@ import LayoutA from '@/components/marketing/LayoutA'
 import SiteJsonLd from '@/components/marketing/SiteJsonLd'
 import AbAssignmentTracker from '@/components/marketing/AbAssignmentTracker'
 import HomeB from '@/components/home-b/HomeB'
+import HomeHS from '@/components/home-hs/HomeHS'
 import FeaturesSectionFla from '@/components/home-fla/FeaturesSection'
 import AppSectionFla from '@/components/home-fla/AppSection'
 import {
   AB_HOME_HEADER, AB_HOME_NEW_HEADER,
   AB_FLA_HEADER, AB_FLA_NEW_HEADER,
+  AB_HS_HEADER, AB_HS_NEW_HEADER,
   incrementAbHomeStat, parseBucket,
 } from '@/lib/ab-home'
 import { parseHeroVariant, HERO_CONTROL } from '@/lib/ab-variants'
@@ -64,6 +66,13 @@ export default async function HomePage({ searchParams }: PageProps) {
   if (h.get(AB_FLA_NEW_HEADER) === '1') {
     void incrementAbHomeStat(abFla, 'assigned_raw', 'home_fla')
   }
+  // Third layout test — "Home HS" (cookie da_ab_hs → x-ab-hs; middleware only
+  // assigns it when this browser is served neither Home B nor the FLA
+  // variant). B = faithful rebuild of the pre-2026 (HubSpot-era) homepage.
+  const abHs = parseBucket(h.get(AB_HS_HEADER)) ?? 'A'
+  if (h.get(AB_HS_NEW_HEADER) === '1') {
+    void incrementAbHomeStat(abHs, 'assigned_raw', 'home_hs')
+  }
   if (h.get(AB_HOME_NEW_HEADER) === '1') {
     // Raw assignment counter — every bucket minted at the middleware,
     // including crawlers that slip the UA gate. The "visitors" metric is NOT
@@ -106,6 +115,32 @@ export default async function HomePage({ searchParams }: PageProps) {
         <AbAssignmentTracker bucket="B" />
         <HomeB trialHref="#signup" dealerCount="1,600+" logos={homeBLogos} tracking={homeBTracking} heroImages={heroImages} />
         <CTASection tracking={homeBTracking} resources={await getFooterPosts()} />
+      </>
+    )
+  }
+
+  if (abHs === 'B') {
+    // Variant B of the Home HS test: the rebuilt old homepage, followed by the
+    // EXISTING CTASection — the old page's own signup form was deliberately
+    // not rebuilt, so both arms convert through the identical instrument
+    // (#signup anchor, Turnstile, /api/leads) and carry the same footer. The
+    // hero personalization engine deliberately does not run for this arm.
+    const homeHsTracking: HeroTracking = {
+      contextKey: 'home-hs',
+      variationId: 'home-hs',
+      heroSource: 'static-default',
+      keyword: '',
+      dealerType: 'unknown',
+      abVariant: 'home-hs', // keeps this arm's leads out of the hero copy test
+      layoutVariant: 'home-hs',
+      headline: 'Addendum System for Car Dealers',
+    }
+    return (
+      <>
+        <SiteJsonLd />
+        <AbAssignmentTracker bucket="A" abHs="B" />
+        <HomeHS />
+        <CTASection tracking={homeHsTracking} resources={await getFooterPosts()} />
       </>
     )
   }
@@ -204,7 +239,7 @@ export default async function HomePage({ searchParams }: PageProps) {
   return (
     <main>
       <SiteJsonLd />
-      <AbAssignmentTracker bucket="A" abFla={abFla} />
+      <AbAssignmentTracker bucket="A" abFla={abFla} abHs={abHs} />
       <Suspense fallback={<HeroSkeleton />}>
         <HeroSection hero={resolved.hero} tracking={tracking} warm={warm} images={heroImages} />
       </Suspense>

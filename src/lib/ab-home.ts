@@ -45,8 +45,35 @@ export const AB_FLA_NEW_HEADER = 'x-ab-fla-new'
  *  da_ab_seen so one visit can count in whichever experiments are running. */
 export const AB_FLA_SEEN_COOKIE = 'da_ab_fla_seen'
 
+// ── "Home HS" layout A/B (third test, 2026-12) ──────────────────────────────
+// Same mechanism, third slot: B is a faithful rebuild of the pre-2026
+// (HubSpot-era) homepage (src/components/home-hs/). Own cookie, knob, lead
+// column (ab_home_hs, migration 032) and stats rows (experiment='home_hs').
+// middleware.ts mirrors these names (edge runtime — keep in sync).
+// Preview: /?variant3=A|B.
+export const AB_HS_EXPERIMENT = 'home_hs'
+export const AB_HS_COOKIE = 'da_ab_hs'
+export const AB_HS_HEADER = 'x-ab-hs'
+/** '1' only on the request that first assigned a Home HS bucket. */
+export const AB_HS_NEW_HEADER = 'x-ab-hs-new'
+/** Beacon-counted marker for THIS experiment (see /api/ab/seen). */
+export const AB_HS_SEEN_COOKIE = 'da_ab_hs_seen'
+
 export function parseBucket(v: string | undefined | null): AbHomeBucket | null {
   return v === 'A' || v === 'B' ? v : null
+}
+
+/** AB_HS_B_PCT, clamped to 0–100; anything unparseable = 0 (all-A). */
+export function abHsBPct(): number {
+  const n = parseInt(process.env.AB_HS_B_PCT || '0', 10)
+  if (!Number.isFinite(n)) return 0
+  return Math.min(100, Math.max(0, n))
+}
+
+/** The Home HS test is OFF (draft, or ended): AB_HS_B_PCT=0. Same semantics
+ *  as abHomeOff() — serve the control, freeze the counters. */
+export function abHsOff(): boolean {
+  return abHsBPct() === 0
 }
 
 /** AB_FLA_B_PCT, clamped to 0–100; anything unparseable = 0 (all-A). */
@@ -91,7 +118,7 @@ export async function incrementAbHomeStat(
   // assigned_raw = every middleware assignment, bots-that-pass-the-UA-gate
   //                included — the honest denominator for judging bot share
   metric: 'visitors' | 'form_start' | 'assigned_raw',
-  experiment: 'home_b' | 'home_fla' = 'home_b',
+  experiment: 'home_b' | 'home_fla' | 'home_hs' = 'home_b',
 ): Promise<void> {
   try {
     const { error } = await supabase.rpc('increment_ab_home_stat', {

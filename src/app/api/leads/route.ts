@@ -7,7 +7,7 @@ import { trackServerEvent } from '@/lib/analytics'
 import { verifyTurnstile, turnstileClientMessage } from '@/lib/turnstile'
 import { provisionInDaPlatform, type ProvisionOutcome } from '@/lib/lead-confirm'
 import { normalizeWebsiteUrl } from '@/lib/website-url'
-import { AB_HOME_COOKIE, AB_FLA_COOKIE, abHomeOff, abFlaOff, parseBucket } from '@/lib/ab-home'
+import { AB_HOME_COOKIE, AB_FLA_COOKIE, AB_HS_COOKIE, abHomeOff, abFlaOff, abHsOff, parseBucket } from '@/lib/ab-home'
 import { AB_EVENT_VARIANTS, inSet } from '@/lib/ab-variants'
 
 const ATTR_FIELDS = [
@@ -187,6 +187,8 @@ Based on the dealership name and email domain, provide a brief intelligence summ
     // Features/Logos/Android bucket (migration 031) — same contract as ab_home
     // above: server-set cookie only, null while that test is off.
     ab_home_fla: abFlaOff() ? null : parseBucket(req.cookies.get(AB_FLA_COOKIE)?.value),
+    // Home HS bucket (migration 032) — same contract again.
+    ab_home_hs: abHsOff() ? null : parseBucket(req.cookies.get(AB_HS_COOKIE)?.value),
   }
   const _leadPayloadReady = true
   void _leadPayloadReady
@@ -238,6 +240,19 @@ Based on the dealership name and email domain, provide a brief intelligence summ
     console.warn('[leads] ga_client_id/ga_session_id rejected — migration 013 not applied yet; saving without GA4 attribution')
     delete leadPayload.ga_client_id
     delete leadPayload.ga_session_id
+    ;({ data: lead, error: dbError } = await supabase
+      .from('marketing_leads')
+      .insert(leadPayload)
+      .select()
+      .single())
+  }
+
+  // marketing_leads.ab_home_hs is migration 032 — until it's applied, save the
+  // lead without that bucket rather than lose the signup. Checked BEFORE the
+  // ab_home guard below (its /ab_home/i would match "ab_home_hs" too).
+  if (dbError && /ab_home_hs/i.test(dbError.message)) {
+    console.warn('[leads] ab_home_hs rejected — migration 032 not applied yet; saving without the Home HS bucket')
+    delete leadPayload.ab_home_hs
     ;({ data: lead, error: dbError } = await supabase
       .from('marketing_leads')
       .insert(leadPayload)

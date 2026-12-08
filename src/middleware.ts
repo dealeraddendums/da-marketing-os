@@ -44,6 +44,10 @@ const AB_HOME_COOKIE_MAX_AGE = 60 * 60 * 24 * 30 // 30 days
 // touched: own cookie, own env knob, own preview param (?variant2=A|B).
 // Names + semantics mirror src/lib/ab-home.ts (keep in sync, as above).
 const AB_FLA_COOKIE = 'da_ab_fla'
+// Third homepage layout test — "Home HS" (2026-12): B = faithful rebuild of
+// the pre-2026 (HubSpot-era) homepage. Own cookie, own env knob, own preview
+// param (?variant3=A|B). Names + semantics mirror src/lib/ab-home.ts.
+const AB_HS_COOKIE = 'da_ab_hs'
 // Known bots always get A and never get a cookie: crawlers must index the
 // stable control, and their traffic must not dilute the experiment counters.
 // Googlebot/bingbot/duckduckbot etc. all match /bot/. Widened 2026-11-15:
@@ -62,6 +66,12 @@ function abHomeBPct(): number {
 
 function abFlaBPct(): number {
   const n = parseInt(process.env.AB_FLA_B_PCT || '0', 10)
+  if (!Number.isFinite(n)) return 0
+  return Math.min(100, Math.max(0, n))
+}
+
+function abHsBPct(): number {
+  const n = parseInt(process.env.AB_HS_B_PCT || '0', 10)
   if (!Number.isFinite(n)) return 0
   return Math.min(100, Math.max(0, n))
 }
@@ -132,6 +142,8 @@ export async function middleware(request: NextRequest) {
   let abHomeAssigned = false // just assigned this request → set cookie + count a visitor
   let abFla: 'A' | 'B' = 'A'
   let abFlaAssigned = false
+  let abHs: 'A' | 'B' = 'A'
+  let abHsAssigned = false
   if (isHome) {
     const ua = request.headers.get('user-agent') || ''
     // Bot = empty UA, UA-regex match, or no Accept-Language header (every real
@@ -189,6 +201,29 @@ export async function middleware(request: NextRequest) {
       return redirect
     }
 
+    // Team preview for the Home HS test: /?variant3=A|B pins its cookie —
+    // same contract as ?variant= above (strips only its own param, marks the
+    // browser internal, ignored for bots).
+    const variant3Param = (searchParams.get('variant3') || '').toUpperCase()
+    if (!isBot && (variant3Param === 'A' || variant3Param === 'B')) {
+      const url = request.nextUrl.clone()
+      url.searchParams.delete('variant3')
+      const redirect = NextResponse.redirect(url)
+      redirect.cookies.set(AB_HS_COOKIE, variant3Param, {
+        maxAge: AB_HOME_COOKIE_MAX_AGE,
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+      })
+      redirect.cookies.set('da_ab_internal', '1', {
+        maxAge: 60 * 60 * 24 * 30,
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+      })
+      return redirect
+    }
+
     if (!isBot) {
       // AB_HOME_B_PCT=0 = the experiment is off (ended or not started): every
       // non-team browser sees the control, INCLUDING ones still carrying an old
@@ -224,6 +259,25 @@ export async function middleware(request: NextRequest) {
           } else {
             abFla = Math.random() * 100 < abFlaBPct() ? 'B' : 'A'
             abFlaAssigned = true
+          }
+        }
+      }
+
+      // Home HS bucketing — same rules again, lowest priority: skipped when
+      // this browser is being served Home B OR the FLA variant (one homepage
+      // variant at a time; don't run this test at a knob > 0 while FLA's knob
+      // is > 0, or each dilutes the other's eligible traffic).
+      if (abHome !== 'B' && abFla !== 'B') {
+        const internal3 = request.cookies.get('da_ab_internal')?.value === '1'
+        if (abHsBPct() === 0 && !internal3) {
+          abHs = 'A'
+        } else {
+          const existingHs = request.cookies.get(AB_HS_COOKIE)?.value
+          if (existingHs === 'A' || existingHs === 'B') {
+            abHs = existingHs
+          } else {
+            abHs = Math.random() * 100 < abHsBPct() ? 'B' : 'A'
+            abHsAssigned = true
           }
         }
       }
@@ -269,6 +323,8 @@ export async function middleware(request: NextRequest) {
   requestHeaders.delete('x-ab-home-new')
   requestHeaders.delete('x-ab-fla')
   requestHeaders.delete('x-ab-fla-new')
+  requestHeaders.delete('x-ab-hs')
+  requestHeaders.delete('x-ab-hs-new')
   if (isHome) {
     requestHeaders.set('x-ab-home', abHome)
     // Only on the request that first assigned a bucket — the homepage
@@ -276,6 +332,8 @@ export async function middleware(request: NextRequest) {
     if (abHomeAssigned) requestHeaders.set('x-ab-home-new', '1')
     requestHeaders.set('x-ab-fla', abFla)
     if (abFlaAssigned) requestHeaders.set('x-ab-fla-new', '1')
+    requestHeaders.set('x-ab-hs', abHs)
+    if (abHsAssigned) requestHeaders.set('x-ab-hs-new', '1')
   }
 
   // Sticky copy A/B variant via cookie (generic / personalized / dealertype).
@@ -309,6 +367,15 @@ export async function middleware(request: NextRequest) {
 
   if (isHome && abFlaAssigned) {
     response.cookies.set(AB_FLA_COOKIE, abFla, {
+      maxAge: AB_HOME_COOKIE_MAX_AGE,
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+    })
+  }
+
+  if (isHome && abHsAssigned) {
+    response.cookies.set(AB_HS_COOKIE, abHs, {
       maxAge: AB_HOME_COOKIE_MAX_AGE,
       httpOnly: true,
       sameSite: 'lax',

@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit } from '@/lib/rate-limit'
 import { sendGa4Event } from '@/lib/ga4-mp'
 import {
-  AB_HOME_COOKIE, AB_FLA_COOKIE,
-  abHomeOff, abFlaOff, incrementAbHomeStat, parseBucket,
+  AB_HOME_COOKIE, AB_FLA_COOKIE, AB_HS_COOKIE,
+  abHomeOff, abFlaOff, abHsOff, incrementAbHomeStat, parseBucket,
 } from '@/lib/ab-home'
 
 export const dynamic = 'force-dynamic'
@@ -43,6 +43,9 @@ export async function POST(req: NextRequest) {
   // Features/Logos/Android test — same contract, its own cookie + stats rows.
   const abFla = parseBucket(req.cookies.get(AB_FLA_COOKIE)?.value)
   if (abFla && !abFlaOff()) void incrementAbHomeStat(abFla, 'form_start', 'home_fla')
+  // Home HS test — same contract, its own cookie + stats rows.
+  const abHs = parseBucket(req.cookies.get(AB_HS_COOKIE)?.value)
+  if (abHs && !abHsOff()) void incrementAbHomeStat(abHs, 'form_start', 'home_hs')
 
   await sendGa4Event({
     // NOT `form_start` — GA4 enhanced measurement already emits that for every
@@ -56,6 +59,7 @@ export async function POST(req: NextRequest) {
       form_id: 'trial_signup_form',
       ...(abHome ? { ab_home: abHome } : {}),
       ...(abFla ? { ab_fla: abFla } : {}),
+      ...(abHs ? { ab_hs: abHs } : {}),
     },
   })
 

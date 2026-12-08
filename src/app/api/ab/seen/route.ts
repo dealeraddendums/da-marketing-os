@@ -3,7 +3,8 @@ import { rateLimit } from '@/lib/rate-limit'
 import {
   AB_HOME_COOKIE, AB_SEEN_COOKIE, AB_INTERNAL_COOKIE,
   AB_FLA_COOKIE, AB_FLA_SEEN_COOKIE,
-  abHomeOff, abFlaOff, incrementAbHomeStat, parseBucket,
+  AB_HS_COOKIE, AB_HS_SEEN_COOKIE,
+  abHomeOff, abFlaOff, abHsOff, incrementAbHomeStat, parseBucket,
 } from '@/lib/ab-home'
 import { abIsBot } from '@/lib/ab-bot'
 
@@ -64,6 +65,22 @@ export async function POST(req: NextRequest) {
     if (bucket && !req.cookies.get(AB_FLA_SEEN_COOKIE)?.value) {
       void incrementAbHomeStat(bucket, 'visitors', 'home_fla')
       counted.cookies.set(AB_FLA_SEEN_COOKIE, '1', {
+        maxAge: 60 * 60 * 24,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: true,
+        path: '/',
+      })
+      any = true
+    }
+  }
+
+  // Home HS layout test (da_ab_hs / da_ab_hs_seen)
+  if (!abHsOff()) {
+    const bucket = parseBucket(req.cookies.get(AB_HS_COOKIE)?.value)
+    if (bucket && !req.cookies.get(AB_HS_SEEN_COOKIE)?.value) {
+      void incrementAbHomeStat(bucket, 'visitors', 'home_hs')
+      counted.cookies.set(AB_HS_SEEN_COOKIE, '1', {
         maxAge: 60 * 60 * 24,
         httpOnly: true,
         sameSite: 'lax',

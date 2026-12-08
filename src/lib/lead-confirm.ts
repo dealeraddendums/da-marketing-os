@@ -174,6 +174,7 @@ export interface LeadRow {
   ga_session_id?: string | null
   ab_home?: string | null // Home B layout bucket (migration 027); absent on older leads
   ab_home_fla?: string | null // Features/Logos/Android bucket (migration 031); absent on older leads
+  ab_home_hs?: string | null // Home HS bucket (migration 032); absent on older leads
 }
 
 /**
@@ -221,6 +222,7 @@ async function fireTrialSignup(lead: LeadRow, outcome: ProvisionOutcome): Promis
       // cookie is unavailable here (different session, email-client click).
       ab_home: lead.ab_home || '(none)',
       ab_fla: lead.ab_home_fla || '(none)',
+      ab_hs: lead.ab_home_hs || '(none)',
     },
   })
   console.log(
