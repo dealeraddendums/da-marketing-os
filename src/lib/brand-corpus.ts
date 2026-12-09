@@ -7,7 +7,9 @@
 //   generator MAY state this length.
 // - Big stats are stated ROUNDED with a "+" so copy never goes stale:
 //   3.6 million+ addendums (actual 3,596,230), $800 million+ value (actual
-//   $800,832,000), 1,600+ dealerships. Precise frozen figures removed.
+//   $800,832,000), and a dealer count since SUPERSEDED (do NOT reintroduce
+//   any old dealer count — 1,400+ is the only public number, per Allan
+//   2026-12-09; see lib/claims.ts). Precise frozen figures removed.
 //   (2026-12-09, Allan: dealer count standardized to 1,400+ and addendums to
 //   3.7 million+ across the site — see lib/claims.ts. Same day, round 2: the
 //   "$800M value" lines replaced with "$3B+ in added products" — the

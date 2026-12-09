@@ -11,7 +11,8 @@ export default function Page() {
       trialHref="/trial"
       dealerCount={DEALER_COUNT}  // from lib/claims.ts
       logos={[
-        { name: 'Approved Customer One', src: '/home-b/logos/customer-one.png', width: 400, height: 160 },
+        // Placeholder example — use a real file from public/home-b/logos/, e.g.:
+        { name: 'Lithia Motors', src: '/home-b/logos/lithia.png', width: 400, height: 160 },
       ]}
     />
   );
