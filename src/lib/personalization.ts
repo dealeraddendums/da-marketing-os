@@ -1,3 +1,5 @@
+import { DEALER_COUNT, ADDENDUMS_PRINTED_CLAIM } from './claims'
+
 export interface PersonalizationVariant {
   headline: string
   subheadline: string
@@ -10,16 +12,16 @@ export interface PersonalizationVariant {
 export const STATIC_TERM_MAP: Record<string, PersonalizationVariant> = {
   'car dealer addendum software': {
     headline: 'The #1 Addendum Software for Car Dealers',
-    subheadline: 'Stop printing addendums by hand. 1,600+ dealers automate it in seconds.',
+    subheadline: `Stop printing addendums by hand. ${DEALER_COUNT} dealers automate it in seconds.`,
     cta: 'Start Free Trial',
-    socialProof: 'Trusted by 1,600+ dealerships since 2014',
-    heroStat: '3.6M+ addendums printed',
+    socialProof: `Trusted by ${DEALER_COUNT} dealerships since 2014`,
+    heroStat: ADDENDUMS_PRINTED_CLAIM,
   },
   'vehicle addendum': {
     headline: 'Vehicle Addendums. Done in 30 Seconds.',
     subheadline: 'Customized, compliant addendums for every vehicle on your lot — printed or digital.',
     cta: 'See How It Works',
-    socialProof: '3.6M+ addendums printed',
+    socialProof: ADDENDUMS_PRINTED_CLAIM,
   },
   'dealer addendum': {
     headline: 'The Addendum Platform Dealers Actually Love',
@@ -57,7 +59,7 @@ export const STATIC_TERM_MAP: Record<string, PersonalizationVariant> = {
     headline: 'Used Car Buyers Guides — Fast & Compliant',
     subheadline: 'One-click FTC Buyers Guides for your entire used inventory.',
     cta: 'Try It Free',
-    socialProof: '1,600+ dealers print buyers guides with us',
+    socialProof: `${DEALER_COUNT} dealers print buyers guides with us`,
     testimonialFilter: 'used-car',
   },
   'new car dealer addendum': {
@@ -105,7 +107,7 @@ export const STATIC_TERM_MAP: Record<string, PersonalizationVariant> = {
     headline: 'Ford Dealer Addendums — Done Right',
     subheadline: 'Ford-compliant addendum templates with your dealer branding and preloaded F&I products.',
     cta: 'Start Free Trial',
-    socialProof: '1,600+ dealers trust DealerAddendums',
+    socialProof: `${DEALER_COUNT} dealers trust DealerAddendums`,
     testimonialFilter: 'ford',
   },
   'toyota dealer addendum': {
@@ -130,7 +132,7 @@ export const STATIC_TERM_MAP: Record<string, PersonalizationVariant> = {
     headline: 'Nissan Dealer Addendums Done in Seconds',
     subheadline: 'Print compliant, branded Nissan addendums for every vehicle on your lot.',
     cta: 'Start Free Trial',
-    socialProof: '3.6M+ addendums printed',
+    socialProof: ADDENDUMS_PRINTED_CLAIM,
   },
   'ftc compliance car dealer': {
     headline: 'Stay FTC Compliant. Automatically.',
@@ -143,13 +145,13 @@ export const STATIC_TERM_MAP: Record<string, PersonalizationVariant> = {
     headline: "Compliance That Doesn't Slow You Down",
     subheadline: 'FTC-compliant addendums and buyers guides printed in seconds, not hours.',
     cta: 'Start Free Trial',
-    socialProof: 'Trusted by 1,600+ dealers',
+    socialProof: `Trusted by ${DEALER_COUNT} dealers`,
   },
   'dealeraddendums alternative': {
     headline: 'You Found the Original. Welcome.',
-    subheadline: 'DealerAddendums has been the #1 addendum platform since 2014. See why 1,600+ dealers agree.',
+    subheadline: `DealerAddendums has been the #1 addendum platform since 2014. See why ${DEALER_COUNT} dealers agree.`,
     cta: 'Start Free Trial',
-    socialProof: '3.6M+ addendums printed',
+    socialProof: ADDENDUMS_PRINTED_CLAIM,
   },
   'addendum software alternative': {
     headline: "The Last Addendum Software You'll Ever Try",
@@ -173,7 +175,7 @@ export const STATIC_TERM_MAP: Record<string, PersonalizationVariant> = {
     headline: 'Put Your Addendums to Work Online',
     subheadline: 'The Magic Button shows shoppers the exact PDF addendum from the lot right on your VDP — the same disclosures online as on the printed sticker.',
     cta: 'See How It Works',
-    socialProof: 'Trusted by 1,600+ dealerships since 2014',
+    socialProof: `Trusted by ${DEALER_COUNT} dealerships since 2014`,
   },
   'dealer inventory feed': {
     headline: '2-Way Inventory Data. Zero Manual Work.',
@@ -210,7 +212,7 @@ export const DEALERTYPE_COPY: Record<string, PersonalizationVariant> = {
     headline: 'Ford Dealer Paperwork — Automated',
     subheadline: 'Ford-compliant addendum templates with your dealer branding, preloaded F&I products, and instant printing.',
     cta: 'Start Free Trial',
-    socialProof: '1,600+ dealers choose DealerAddendums',
+    socialProof: `${DEALER_COUNT} dealers choose DealerAddendums`,
     testimonialFilter: 'franchise',
   },
   toyota: {
@@ -235,7 +237,7 @@ export const DEALERTYPE_COPY: Record<string, PersonalizationVariant> = {
     headline: 'Nissan Dealers: From Scan to Addendum in Seconds',
     subheadline: 'Print branded Nissan addendums for every unit on your lot — from your desk or the lot.',
     cta: 'Start Free Trial',
-    socialProof: '3.6M+ addendums printed',
+    socialProof: ADDENDUMS_PRINTED_CLAIM,
   },
   bmw: {
     headline: 'BMW Dealers: Addendums That Match Your Standard',
@@ -274,7 +276,7 @@ export const DEALERTYPE_COPY: Record<string, PersonalizationVariant> = {
     headline: 'The Professional Addendum Platform for Car Dealers',
     subheadline: 'Vehicle addendums, buyers guides, and info sheets — professional, compliant, and fast.',
     cta: 'Start Free Trial',
-    socialProof: 'Trusted by 1,600+ dealerships since 2014',
+    socialProof: `Trusted by ${DEALER_COUNT} dealerships since 2014`,
   },
 }
 
@@ -285,7 +287,7 @@ export const GENERIC_COPY: PersonalizationVariant = {
   headline: 'Create · Manage · Print Addendums.\nCompliant by Design.',
   subheadline: "One addendum that shows the buyer what's in the price and what's optional — required products added to MSRP, suggested products clearly marked, printed from your inventory in seconds.",
   cta: 'Start Free Trial',
-  socialProof: 'Trusted by 1,600+ dealerships since 2014',
+  socialProof: `Trusted by ${DEALER_COUNT} dealerships since 2014`,
 }
 
 export interface PersonalizationContext {

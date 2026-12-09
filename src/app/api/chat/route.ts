@@ -8,6 +8,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { upsertChatContact } from '@/lib/hubspot'
 import { escalateLead, wantsHuman } from '@/lib/escalate'
 import { getConversationBySession, insertMessage } from '@/lib/chat-store'
+import { DEALER_COUNT, ADDENDUMS_PRINTED } from '@/lib/claims'
 import { relayVisitorMessage } from '@/lib/chat-handoff'
 
 export const dynamic = 'force-dynamic'
@@ -31,7 +32,7 @@ Key facts:
 - Pricing: $100/mo (manual), $150/mo (auto-web), $200/mo (auto-DMS)
 - Only paid add-on: Color-Matched Vehicle Images $50/mo (stock photo matched to each vehicle's actual color on the addendum)
 - 30-day free trial (up to 30 vehicles), no credit card. A free trial can request a one-time shipment of 25 addendum labels; labels otherwise are as low as $0.22 each (volume pricing)
-- 1,600+ active dealers, 3.6M+ addendums printed
+- ${DEALER_COUNT} active dealers, ${ADDENDUMS_PRINTED} addendums printed
 - Month-to-month, no contracts, no setup fees
 - US-based support, 24/7
 - Multi-rooftop group accounts available

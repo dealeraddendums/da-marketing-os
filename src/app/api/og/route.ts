@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { NextRequest } from 'next/server'
 import React from 'react'
+import { DEALER_COUNT, ADDENDUMS_PRINTED } from '@/lib/claims'
 
 export const runtime = 'edge'
 
@@ -95,8 +96,8 @@ export async function GET(req: NextRequest) {
           },
         },
         ...[
-          { value: '1,600+', label: 'Active Dealers' },
-          { value: '3.6M+', label: 'Addendums Printed' },
+          { value: DEALER_COUNT, label: 'Active Dealers' },
+          { value: ADDENDUMS_PRINTED, label: 'Addendums Printed' },
           { value: 'Since 2014', label: 'In Business' },
         ].map(s =>
           React.createElement(

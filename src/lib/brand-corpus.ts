@@ -8,6 +8,9 @@
 // - Big stats are stated ROUNDED with a "+" so copy never goes stale:
 //   3.6 million+ addendums (actual 3,596,230), $800 million+ value (actual
 //   $800,832,000), 1,600+ dealerships. Precise frozen figures removed.
+//   (2026-12-09, Allan: dealer count standardized to 1,400+ and addendums to
+//   3.7 million+ across the site — see lib/claims.ts. The $800M value line is
+//   unchanged pending Allan's call on that metric.)
 // - "526 addendums printed today" removed — live daily counter, not a fact.
 // - Label pricing confirmed by Allan 2026-06-12: 22–30¢ each by quantity. The
 //   corpus carries ONLY the floor ("as low as $0.22 — volume pricing") so the
@@ -59,10 +62,12 @@ export const FACTS: string[] = [
   'Multi-rooftop group accounts: manage all locations from one account with group discounts and consistent branding.',
   'Custom branding: dealership logo, pricing, and watermarks on every document; hard-add and soft-add templates available.',
   'Brand-specific addendum templates (e.g. Kia, Ford, Toyota, Honda, Chevrolet, Nissan) with the dealer\'s own logo, products, and pricing.',
-  // Stats / trust (rounded with "+" per Allan 2026-06-12 so copy never goes stale)
-  'Trusted by 1,600+ active dealerships.',
+  // Stats / trust (rounded with "+" per Allan 2026-06-12 so copy never goes
+  // stale; counts refreshed per Allan 2026-12-09 — dealer count standardized
+  // on 1,400+ / addendums 3.7M+, see lib/claims.ts)
+  'Trusted by 1,400+ active dealerships.',
   'In business since 2014.',
-  '3.6 million+ addendums printed.',
+  '3.7 million+ addendums printed.',
   '$800 million+ in addendum value printed.',
   '32,000+ updates driven by dealer feedback.',
   'Addendums print in under 30 seconds.',
@@ -124,8 +129,8 @@ export const CTA_OPTIONS: string[] = [
 
 // proofLine must be one of these, verbatim.
 export const PROOF_OPTIONS: string[] = [
-  'Trusted by 1,600+ dealerships since 2014',
-  '3.6M+ addendums printed',
+  'Trusted by 1,400+ dealerships since 2014',
+  '3.7M+ addendums printed',
   '$800M+ in addendum value printed',
   '30-day free trial — no credit card required',
   'Month-to-month. Cancel anytime.',

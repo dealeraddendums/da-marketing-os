@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { cookies, headers } from 'next/headers'
+import { DEALERS_CLAIM } from '@/lib/claims'
 import { readFileSync, existsSync } from 'fs'
 import { join } from 'path'
 import matter from 'gray-matter'
@@ -75,7 +76,7 @@ export default async function LPPage({ params }: PageProps) {
     headline: fm.headline,
     subheadline: fm.subheadline,
     ctaText: fm.ctaText || 'Start Free Trial',
-    proofLine: fm.socialProof || 'Trusted by 1,600+ dealerships since 2014',
+    proofLine: fm.socialProof || `Trusted by ${DEALERS_CLAIM} since 2014`,
     featuredBenefits: [],
   }
 

@@ -1,6 +1,7 @@
 import { cookies, headers } from 'next/headers'
 import { Suspense } from 'react'
 import { CTX_HEADERS, buildSignals, type Device } from '@/lib/context-key'
+import { DEALER_COUNT } from '@/lib/claims'
 import { resolveHero, type HeroTracking } from '@/lib/hero-engine'
 import { getHeroAddendumImages } from '@/lib/hero-slides'
 import type { PersonalizationContext } from '@/lib/personalization'
@@ -113,7 +114,7 @@ export default async function HomePage({ searchParams }: PageProps) {
       <>
         <SiteJsonLd />
         <AbAssignmentTracker bucket="B" />
-        <HomeB trialHref="#signup" dealerCount="1,600+" logos={homeBLogos} tracking={homeBTracking} heroImages={heroImages} />
+        <HomeB trialHref="#signup" dealerCount={DEALER_COUNT} logos={homeBLogos} tracking={homeBTracking} heroImages={heroImages} />
         <CTASection tracking={homeBTracking} resources={await getFooterPosts()} />
       </>
     )

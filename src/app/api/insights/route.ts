@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generateText, parseJSON } from '@/lib/ai'
 import { supabase } from '@/lib/supabase'
 import { isAdminAuthed } from '@/lib/reputation'
+import { DEALER_COUNT } from '@/lib/claims'
 
 export async function POST(req: NextRequest) {
   // Two callers: the cron (x-api-key = DA_CRON_KEY) and the admin dashboard
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
     // Use defaults if Supabase isn't set up yet
   }
 
-  const prompt = `You are a CRO analyst for DealerAddendums.com, a B2B SaaS platform for car dealers with 1,600+ active customers.
+  const prompt = `You are a CRO analyst for DealerAddendums.com, a B2B SaaS platform for car dealers with ${DEALER_COUNT} active customers.
 
 Analytics snapshot (last 7 days):
 ${JSON.stringify(analytics, null, 2)}
