@@ -40,7 +40,7 @@ function bodyHtml(): string {
 // trials; 3,556 documents printed Sun 2026-12-07 PT).
 const FALLBACK = {
   title: 'Our Numbers — as of December 8, 2026',
-  dealers: '1,472',
+  dealers: 'Over 1,400',
   printedYesterday: '3,556',
 }
 
@@ -74,7 +74,11 @@ export default async function HomeHS() {
     )
     .replace(
       '__HS_DEALERS__',
-      stats ? nf.format(stats.dealers.paying + stats.dealers.independentTrials) : FALLBACK.dealers,
+      // Rounded DOWN to the nearest 100 as an "Over N" claim (Allan,
+      // 2026-12-08): the tile stays true as the live count moves.
+      stats
+        ? `Over ${nf.format(Math.floor((stats.dealers.paying + stats.dealers.independentTrials) / 100) * 100)}`
+        : FALLBACK.dealers,
     )
     .replace(
       '__HS_PRINTED_YESTERDAY__',
