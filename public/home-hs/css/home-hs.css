@@ -399,3 +399,10 @@ INDEX (line):
    Bootstrap-era .collapse class in this markup; it hid the Where map and its
    address card. Neutralize inside the scoped page only. */
 .hs-home .collapse{visibility:visible}
+/* Pinned nav (2026-12-09): home-hs.js toggles the theme's own .navbar.affix
+   (position:fixed; top:0; height:50px). Keep anchor targets from hiding
+   under the 50px pinned bar. #signup is the shared CTASection below the
+   .hs-home wrapper — safe to target here because this stylesheet loads only
+   on the HS variant page, and scroll-margin changes no rendering anyway. */
+.hs-home .main section[id]{scroll-margin-top:50px}
+#signup{scroll-margin-top:50px}

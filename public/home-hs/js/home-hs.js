@@ -35,6 +35,30 @@
     })
   })
 
+  // Navbar affix: the original theme pinned the nav with Bootstrap's affix
+  // plugin, and its .navbar.affix rules (position:fixed; top:0; dropdown
+  // flips downward) are still in the scoped stylesheet — only the class
+  // toggle was lost in the vanilla rebuild. The navbar sits absolutely at
+  // the bottom of the full-screen hero; pin it the moment its top edge
+  // would leave the viewport, so the switch is position-exact (no jump).
+  // position:sticky can't be used here: the ancestor .layout has
+  // overflow:hidden (required by the slide-in animation styles).
+  var navbar = root.querySelector('header .navbar')
+  if (navbar) {
+    var navTop = 0
+    var onNavScroll = function () {
+      navbar.classList.toggle('affix', window.pageYOffset >= navTop)
+    }
+    var measureNav = function () {
+      navbar.classList.remove('affix')
+      navTop = navbar.getBoundingClientRect().top + window.pageYOffset
+      onNavScroll()
+    }
+    window.addEventListener('scroll', onNavScroll, { passive: true })
+    window.addEventListener('resize', measureNav)
+    measureNav()
+  }
+
   // Contact accordion (single panel; keep the Bootstrap classes honest)
   root.querySelectorAll('[data-toggle="collapse"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
