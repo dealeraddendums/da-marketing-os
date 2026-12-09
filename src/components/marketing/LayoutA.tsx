@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef } from 'react'
 import { normalizeWebsiteUrl } from '@/lib/website-url'
+import { DEALER_COUNT, ADDENDUMS_PRINTED, ADDED_VALUE } from '@/lib/claims'
 import Image from 'next/image'
 import type { PersonalizationContext } from '@/lib/personalization'
 import { getAttribution, pushSignupEvent, getGaIds } from '@/lib/attribution'
@@ -383,9 +384,9 @@ export default function LayoutA({ personalization }: Props) {
             gap: 20,
           }}>
             {[
-              { value: '1,600+', label: 'Number of Dealers' },
-              { value: '3.6M+', label: 'Addendums Printed' },
-              { value: '$800M+', label: 'Total Addendum Value' },
+              { value: DEALER_COUNT, label: 'Number of Dealers' },
+              { value: ADDENDUMS_PRINTED, label: 'Addendums Printed' },
+              { value: ADDED_VALUE, label: 'In Added Products' },
               { value: '2014', label: 'Serving Dealers Since' },
             ].map(s => (
               <div key={s.label}>

@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <HomeB
       trialHref="/trial"
-      dealerCount="1,600+"
+      dealerCount={DEALER_COUNT}  // from lib/claims.ts
       logos={[
         { name: 'Approved Customer One', src: '/home-b/logos/customer-one.png', width: 400, height: 160 },
       ]}

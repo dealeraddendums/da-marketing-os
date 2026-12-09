@@ -1,6 +1,7 @@
 // Shared pieces for /llms.txt and /llms-full.txt (llmstxt.org format).
 
 import type { BlogPost } from './blog'
+import { DEALER_COUNT } from './claims'
 
 export const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.dealeraddendums.com'
 
@@ -11,7 +12,7 @@ export function buildLlmsHeader(): string {
     '> DealerAddendums is B2B SaaS that lets franchise car dealerships create, manage and print ' +
     'vehicle addendums (window-sticker add-on labels), FTC Buyers Guides (English and Spanish) and ' +
     'info sheets directly from their live inventory feed. Required products are added to MSRP and ' +
-    'suggested products are clearly marked as optional — compliant by design. Used by 1,600+ ' +
+    `suggested products are clearly marked as optional — compliant by design. Used by ${DEALER_COUNT} ` +
     'dealerships; month-to-month subscriptions with a free trial, no contracts.',
     '',
     '## Product',

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { generateText, parseJSON } from '@/lib/ai'
+import { DEALER_COUNT, ADDENDUMS_PRINTED_LONG } from '@/lib/claims'
 
 export async function POST(req: NextRequest) {
   const { section, audience, goal } = await req.json()
@@ -8,7 +9,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'section, audience, and goal are required' }, { status: 400 })
   }
 
-  const prompt = `You are a conversion copywriter for DealerAddendums.com — a SaaS platform used by 1,600+ car dealerships to print vehicle addendums, buyers guides, and info sheets. The platform has been running since 2014 and has printed over 2.3 million addendums.
+  const prompt = `You are a conversion copywriter for DealerAddendums.com — a SaaS platform used by ${DEALER_COUNT} car dealerships to print vehicle addendums, buyers guides, and info sheets. The platform has been running since 2014 and has printed ${ADDENDUMS_PRINTED_LONG} addendums.
 
 Generate 3 distinct copy variants for the "${section}" section of the marketing site.
 Target audience: ${audience}

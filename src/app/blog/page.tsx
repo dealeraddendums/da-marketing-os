@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { DEALERS_CLAIM } from '@/lib/claims'
 import LoginMenu from '@/components/marketing/LoginMenu'
 import CopyrightNotice from '@/components/shared/CopyrightNotice'
 import { getAllPosts } from '@/lib/blog'
@@ -287,7 +288,7 @@ export default async function BlogIndex() {
           Ready to streamline your dealership's paperwork?
         </h3>
         <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.7)', margin: '0 0 24px' }}>
-          Join 1,600+ dealerships using DealerAddendums. Month-to-month. No credit card required.
+          Join {DEALERS_CLAIM} using DealerAddendums. Month-to-month. No credit card required.
         </p>
         <a href="/#signup" style={{
           display: 'inline-flex',

@@ -3,6 +3,7 @@ import { Roboto } from 'next/font/google'
 import './globals.css'
 import PostHogProvider from '@/components/PostHogProvider'
 import ChatWidgetMount from '@/components/marketing/ChatWidgetMount'
+import { DEALERS_CLAIM } from '@/lib/claims'
 
 // Google Tag Manager — env-gated, inert when NEXT_PUBLIC_GTM_ID is unset. The
 // container owns GA4 + the Google Ads conversion (nothing hardcoded here). The
@@ -18,11 +19,11 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: 'DealerAddendums — Create · Manage · Print Addendums. Compliant by Design.',
-  description: "One addendum that shows the buyer what's in the price and what's optional — required products added to MSRP, suggested products clearly marked, printed from your inventory in seconds. FTC Buyers Guides in English & Spanish. 1,600+ dealerships.",
+  description: `One addendum that shows the buyer what's in the price and what's optional — required products added to MSRP, suggested products clearly marked, printed from your inventory in seconds. FTC Buyers Guides in English & Spanish. ${DEALERS_CLAIM}.`,
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dealeraddendums.com'),
   openGraph: {
     title: 'DealerAddendums — Create · Manage · Print Addendums. Compliant by Design.',
-    description: "One addendum that shows the buyer what's in the price and what's optional — required products added to MSRP, suggested products clearly marked, printed from your inventory in seconds. FTC Buyers Guides in English & Spanish. 1,600+ dealerships.",
+    description: `One addendum that shows the buyer what's in the price and what's optional — required products added to MSRP, suggested products clearly marked, printed from your inventory in seconds. FTC Buyers Guides in English & Spanish. ${DEALERS_CLAIM}.`,
     url: 'https://dealeraddendums.com',
     siteName: 'DealerAddendums',
     type: 'website',
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'DealerAddendums — Create · Manage · Print Addendums. Compliant by Design.',
-    description: "One addendum that shows the buyer what's in the price and what's optional — required products added to MSRP, suggested products clearly marked. FTC Buyers Guides in English & Spanish. 1,600+ dealerships.",
+    description: `One addendum that shows the buyer what's in the price and what's optional — required products added to MSRP, suggested products clearly marked. FTC Buyers Guides in English & Spanish. ${DEALERS_CLAIM}.`,
     images: ['/images/og-home.png'],
   },
 }
