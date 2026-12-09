@@ -10,9 +10,10 @@
 // - Added-product value: "$3B+ in added products" (conservative; the raw
 //   lifetime sum is far higher but intentionally not claimed).
 //
-// The "$800M+ in Addendums" hero line (HeroSection / brand-corpus) is a
-// SEPARATE metric — the V5.0 printed-value counter — and is pending Allan's
-// decision; it is not exported from here.
+// 2026-12-09 round 2 (Allan): the former "$800M+ in Addendums" spots (Hero
+// badge, Testimonials, LayoutA, brand corpus) now use ADDED_VALUE ("$3B+ in
+// added products"). The old V5.0 printed-value counter ($800,832,000 frozen
+// 2026-06, ~$1.0B live) is no longer claimed anywhere public.
 // ============================================================================
 
 export const DEALER_COUNT = '1,400+'

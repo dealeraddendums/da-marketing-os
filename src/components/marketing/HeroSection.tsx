@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react'
 import posthog from 'posthog-js'
 import type { HeroContent, HeroTracking } from '@/lib/hero-engine'
-import { DEALER_COUNT } from '@/lib/claims'
+import { DEALER_COUNT, ADDED_VALUE } from '@/lib/claims'
 import LoginMenu from './LoginMenu'
 import HeroAddendumRotator, { type HeroAddendumImage } from '../shared/HeroAddendumRotator'
 
@@ -232,7 +232,7 @@ export default function HeroSection({ hero, tracking, warm, images }: Props) {
             }}>
               {(tracking.heroSource === 'cache' || tracking.heroSource === 'static-term') && tracking.keyword
                 ? `Personalized for ${tracking.keyword}`
-                : `${DEALER_COUNT} Dealerships · $800M+ in Addendums`}
+                : `${DEALER_COUNT} Dealerships · ${ADDED_VALUE} in Added Products`}
             </div>
 
             <h1

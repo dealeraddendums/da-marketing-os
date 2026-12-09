@@ -1,4 +1,4 @@
-import { DEALER_COUNT, ADDENDUMS_PRINTED } from '@/lib/claims'
+import { DEALER_COUNT, ADDENDUMS_PRINTED, ADDED_VALUE } from '@/lib/claims'
 
 const TESTIMONIALS = [
   {
@@ -147,7 +147,7 @@ export default function TestimonialsSection({ dealerType = 'general' }: Props) {
           {[
             { value: DEALER_COUNT, label: 'Active Dealerships' },
             { value: ADDENDUMS_PRINTED, label: 'Addendums Printed' },
-            { value: '$800M+', label: 'Addendum Value Tracked' },
+            { value: ADDED_VALUE, label: 'In Added Products' },
             { value: '32,000+', label: 'Platform Updates' },
           ].map(s => (
             <div key={s.label}>
