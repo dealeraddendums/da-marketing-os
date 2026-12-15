@@ -45,8 +45,8 @@ const FEATURES = [
   },
   {
     icon: '📲',
-    title: 'Android App — Coming Soon',
-    desc: 'DealerAddendums 5.0 for Android is coming to Google Play: scan VINs, QR codes, or barcodes on the lot, build the addendum on the spot, and print it or queue it for your desk printer. Coming soon.',
+    title: 'Android App — Included',
+    desc: 'DA Mobile for Android is on Google Play: scan VINs, QR codes, or barcodes on the lot, build the addendum on the spot, and print it or queue it for your desk printer. Included with every plan.',
   },
   {
     icon: '🪄',
