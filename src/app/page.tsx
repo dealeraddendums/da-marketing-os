@@ -141,6 +141,10 @@ export default async function HomePage({ searchParams }: PageProps) {
         <SiteJsonLd />
         <AbAssignmentTracker bucket="A" abHs="B" />
         <HomeHS />
+        {/* DA Mobile — the IDENTICAL section both arms carry (added 2026-12-15,
+            Android launch): same component, same copy, same badges, rendered
+            outside the .hs-home scope so the old theme cannot restyle it. */}
+        <AppSection />
         <CTASection tracking={homeHsTracking} resources={await getFooterPosts()} />
       </>
     )
