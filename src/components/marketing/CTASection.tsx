@@ -983,10 +983,18 @@ export default function CTASection({ tracking, resources }: Props) {
             dealeraddendums.com
           </span>
         </div>
-        <a href="https://apps.apple.com/us/app/dealeraddendums-5-0/id6788451484" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/app-store-badge.svg" alt="Download on the App Store" style={{ height: 36, display: 'block' }} />
-        </a>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <a href="https://apps.apple.com/us/app/dealeraddendums-5-0/id6788451484" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/app-store-badge.svg" alt="Download on the App Store" style={{ height: 36, display: 'block' }} />
+          </a>
+          {/* Google's badge PNG includes its mandatory clear space, so it is
+              rendered taller than the Apple badge for the same visible height. */}
+          <a href="https://play.google.com/store/apps/details?id=com.dealeraddendums.damobile&referrer=utm_source%3Ddealeraddendums.com%26utm_medium%3Dhomepage%26utm_campaign%3Dda_mobile" target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/google-play-badge.png" alt="Get it on Google Play" style={{ height: 54, display: 'block' }} />
+          </a>
+        </div>
         <div style={{ display: 'flex', gap: 20 }}>
           {[
             { label: 'Privacy Policy', href: '/privacy' },
